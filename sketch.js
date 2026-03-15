@@ -27,12 +27,13 @@ let player, sensor;
 let playerImg;
 
 let playerAnis = {
-  idle: { row: 0, frames: 4, frameDelay: 10 },
-  run: { row: 1, frames: 4, frameDelay: 3 },
-  jump: { row: 2, frames: 3, frameDelay: Infinity, frame: 0 },
-  attack: { row: 3, frames: 6, frameDelay: 2 },
-  hurtPose: { row: 5, frames: 4, frameDelay: Infinity },
-  death: { row: 5, frames: 4, frameDelay: 16 },
+  idle: { row: 0, frames: 6, frameDelay: 10 },
+  walk: { row: 1, frames: 6, frameDelay: 6 },
+  run: { row: 2, frames: 6, frameDelay: 3 },
+  jump: { row: 3, frames: 6, frameDelay: Infinity, frame: 0 },
+  attack: { row: 4, frames: 6, frameDelay: 2 },
+  hurtPose: { row: 4, frames: 1, frameDelay: Infinity, frame: 0 },
+  death: { row: 5, frames: 6, frameDelay: 16 },
 };
 
 let boar;
@@ -124,6 +125,9 @@ let level = [
 const TILE_W = 24;
 const TILE_H = 24;
 
+const PLAYER_FRAME_W = 32;
+const PLAYER_FRAME_H = 32;
+
 const FRAME_W = 32;
 const FRAME_H = 32;
 
@@ -199,7 +203,7 @@ function tileAtWorld(x, y) {
 }
 
 function preload() {
-  playerImg = loadImage("assets/foxSpriteSheet.png");
+  playerImg = loadImage("assets/foxSpriteSheet1.png");
   boarImg = loadImage("assets/boarSpriteSheet.png");
   leafImg = loadImage("assets/leafSpriteSheet.png");
   fireImg = loadImage("assets/fireSpriteSheet.png");
@@ -311,10 +315,10 @@ function draw() {
   // --- PLAYER STATE / ANIMATION ---
   if (!dead && knockTimer > 0) {
     player.ani = "hurtPose";
-    player.ani.frame = 1;
+    player.ani.frame = 0;
   } else if (!dead && pendingDeath) {
     player.ani = "hurtPose";
-    player.ani.frame = 1;
+    player.ani.frame = 0;
   } else if (!dead && attacking) {
     attackFrameCounter++;
 
@@ -357,7 +361,11 @@ function draw() {
   }
 
   // keep player in world bounds
-  player.x = constrain(player.x, FRAME_W / 2, LEVELW - FRAME_W / 2);
+  player.x = constrain(
+    player.x,
+    PLAYER_FRAME_W / 2,
+    LEVELW - PLAYER_FRAME_W / 2,
+  );
 
   // --- PARALLAX BACKGROUNDS (screen space) ---
   camera.off();
@@ -378,7 +386,7 @@ function draw() {
 
   // --- FALL RESET (alive only) ---
   if (!dead && player.y > LEVELH + TILE_H * 3) {
-    player.x = FRAME_W;
+    player.x = PLAYER_FRAME_W;
     player.y = PLAYER_START_Y;
     player.vel.x = 0;
     player.vel.y = 0;
@@ -1021,7 +1029,7 @@ function restartGame() {
   attacking = false;
   attackFrameCounter = 0;
 
-  player.x = FRAME_W;
+  player.x = PLAYER_FRAME_W;
   player.y = PLAYER_START_Y;
   player.vel.x = 0;
   player.vel.y = 0;
@@ -1137,7 +1145,7 @@ function makeWorld() {
   leaf = new Group();
   leaf.physics = "static";
   leaf.spriteSheet = leafImg;
-  leaf.addAnis({ idle: { w: 32, h: 32, row: 0, frames: 5 } });
+  leaf.addAnis({ idle: { w: 32, h: 32, row: 0, frames: 3 } });
   leaf.w = 10;
   leaf.h = 6;
   leaf.anis.offset.x = 2;
@@ -1189,12 +1197,17 @@ function makeWorld() {
   new Tiles(level, 0, 0, TILE_W, TILE_H);
 
   // --- PLAYER ---
-  player = new Sprite(FRAME_W, PLAYER_START_Y, FRAME_W, FRAME_H);
+  player = new Sprite(
+    PLAYER_FRAME_W,
+    PLAYER_START_Y,
+    PLAYER_FRAME_W,
+    PLAYER_FRAME_H,
+  );
   player.spriteSheet = playerImg;
   player.rotationLock = true;
 
-  player.anis.w = FRAME_W;
-  player.anis.h = FRAME_H;
+  player.anis.w = PLAYER_FRAME_W;
+  player.anis.h = PLAYER_FRAME_H;
   player.anis.offset.y = -8;
   player.addAnis(playerAnis);
 
